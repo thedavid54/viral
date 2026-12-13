@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseCard — Sosyal Kart Üretici</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #121216;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, textarea, select {
+      background: #18181b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.5;
+    }
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .theme-btn {
+      height: 42px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .theme-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    button.primary {
+      flex: 1;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button.primary:hover {
+      opacity: 0.92;
+    }
+
+    button.primary:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: #18181b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button.secondary:hover {
+      background: #27272a;
+    }
+
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 5;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      background: #000;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">⚡ <span>PulseCard</span></div>
+    <div class="badge">Canlı Sosyal Kart Stüdyosu</div>
+  </header>
+
+  <main class="workspace">
+    <!-- Sol Panel: Kullanıcı Girdileri -->
+    <section class="controls">
+      <div class="field">
+        <label for="tagInput">Kategori / Etiket</label>
+        <input type="text" id="tagInput" value="GÜNÜN NOTU" maxlength="24" />
+      </div>
+
+      <div class="field">
+        <label for="titleInput">Ana Başlık veya İddia</label>
+        <input type="text" id="titleInput" value="Büyük fikirler sessizce inşa edilir." maxlength="60" />
+      </div>
+
+      <div class="field">
+        <label for="bodyInput">Detay / Açıklama</label>
+        <textarea id="bodyInput" maxlength="220">Herkes sonucu konuşurken, asıl farkı kimsenin bakmadığı saatlerde atılan adımlar yaratır. Kartın gizli katmanını arayüzde incele.</textarea>
+      </div>
+
+      <div class="field">
+        <label for="authorInput">İmza / Kullanıcı Adı</label>
+        <input type="text" id="authorInput" value="@seninhesabin" maxlength="30" />
+      </div>
+
+      <div class="field">
+        <label>Kart Teması</label>
+        <div class="themes" id="themeSelector">
+          <button class="theme-btn active" data-theme="midnight" style="background: linear-gradient(135deg, #0f172a, #312e81);" title="Gece Moru"></button>
+          <button class="theme-btn" data-theme="emerald" style="background: linear-gradient(135deg, #022c22, #065f46);" title="Zümrüt"></button>
+          <button class="theme-btn" data-theme="crimson" style="background: linear-gradient(135deg, #1f0912, #881337);" title="Kızıl"></button>
+          <button class="theme-btn" data-theme="obsidian" style="background: linear-gradient(135deg, #09090b, #27272a);" title="Obsidyen"></button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="downloadBtn">Görsel Olarak İndir (PNG)</button>
+        <button class="secondary" id="copyBtn">Kodu Kopyala</button>
+      </div>
+    </section>
+
+    <!-- Sağ Panel: Canlı Kart Önizleme -->
+    <section class="preview-area">
+      <div class="canvas-wrapper">
+        <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <p class="hint">Çıktı 1080×1350px (4:5) yüksek çözünürlüklü olarak oluşturulur.</p>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('cardCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const inputs = {
+      tag: document.getElementById('tagInput'),
+      title: document.getElementById('titleInput'),
+      body: document.getElementById('bodyInput'),
+      author: document.getElementById('authorInput')
+    };
+
+    const themes = {
+      midnight: { bg1: '#090d16', bg2: '#1e1b4b', accent: '#818cf8', card: 'rgba(255,255,255,0.06)' },
+      emerald:  { bg1: '#021a14', bg2: '#064e3b', accent: '#34d399', card: 'rgba(255,255,255,0.06)' },
+      crimson:  { bg1: '#14050a', bg2: '#4c0519', accent: '#fb7185', card: 'rgba(255,255,255,0.06)' },
+      obsidian: { bg1: '#09090b', bg2: '#18181b', accent: '#e4e4e7', card: 'rgba(255,255,255,0.05)' }
+    };
+
+    let currentTheme = 'midnight';
+    const cardCode = 'PC-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currentY = y;
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          context.fillText(line.trim(), x, currentY);
+          line = words[n] + ' ';
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      context.fillText(line.trim(), x, currentY);
+      return currentY;
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function renderCard() {
+      const t = themes[currentTheme];
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Arka plan gradyanı
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, t.bg1);
+      grad.addColorStop(1, t.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Dekoratif ışık halkası
+      const glow = ctx.createRadialGradient(W * 0.8, H * 0.2, 40, W * 0.8, H * 0.2, 520);
+      glow.addColorStop(0, t.accent + '33');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // İç cam çerçeve
+      ctx.fillStyle = t.card;
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 72, 72, W - 144, H - 144, 48);
+      ctx.fill();
+      ctx.stroke();
+
+      // Üst etiket (Badge)
+      const tagText = (inputs.tag.value || 'ETİKET').toUpperCase();
+      ctx.font = '700 28px Inter, sans-serif';
+      const tagWidth = ctx.measureText(tagText).width + 56;
+      ctx.fillStyle = t.accent + '26';
+      roundRect(ctx, 132, 140, tagWidth, 58, 29);
+      ctx.fill();
+
+      ctx.fillStyle = t.accent;
+      ctx.fillText(tagText, 160, 179);
+
+      // Sağ üst doğrulama kodu
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '600 26px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('#' + cardCode, W - 132, 178);
+      ctx.textAlign = 'left';
+
+      // Ana Başlık
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 68px Inter, sans-serif';
+      const titleEndY = wrapText(ctx, inputs.title.value || 'Başlık girin', 132, 310, W - 264, 84);
+
+      // Ayırıcı çizgi
+      ctx.strokeStyle = t.accent + '66';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(132, titleEndY + 55);
+      ctx.lineTo(260, titleEndY + 55);
+      ctx.stroke();
+
+      // Gövde Metni
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.font = '400 38px Inter, sans-serif';
+      wrapText(ctx, inputs.body.value || '', 132, titleEndY + 135, W - 264, 56);
+
+      // Alt bilgi alanı
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(132, H - 230);
+      ctx.lineTo(W - 132, H - 230);
+      ctx.stroke();
+
+      // Yazar / İmza
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.fillText(inputs.author.value || '@kullanici', 132, H - 155);
+
+      // Tarih & Site Çağrısı (Viral Kanca)
+      const dateStr = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+      ctx.fillStyle = t.accent;
+      ctx.font = '600 26px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Canlı katman: pulsecard.app/${cardCode.toLowerCase()}`, W - 132, H - 165);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '500 24px Inter, sans-serif';
+      ctx.fillText(dateStr, W - 132, H - 128);
+      ctx.textAlign = 'left';
+    }
+
+    // Canlı güncelleme dinleyicileri
+    Object.values(inputs).forEach(el => el.addEventListener('input', renderCard));
+
+    // Tema seçimi
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTheme = btn.dataset.theme;
+        renderCard();
+      });
+    });
+
+    // Tek tıkla PNG indirme
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `pulsecard-${cardCode.toLowerCase()}.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+    });
+
+    // Kart kodunu kopyalama
+    document.getElementById('copyBtn').addEventListener('click', (e) => {
+      navigator.clipboard.writeText(`Kartımı incele: https://pulsecard.app/${cardCode.toLowerCase()}`);
+      const original = e.target.textContent;
+      e.target.textContent = 'Kopyalandı ✓';
+      setTimeout(() => e.target.textContent = original, 1800);
+    });
+
+    // İlk çizim
+    renderCard();
+  </script>
+</body>
+</html>
