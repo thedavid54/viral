@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Koleksiyon · Görsel Güç Kartları</title>
+  <style>
+    :root {
+      --bg: #07070c;
+      --surface: #11111a;
+      --surface-2: #191926;
+      --border: #2a2a3d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --gold: #fbbf24;
+      --ok: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 12px;
+      gap: 8px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tab:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .panel-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    .panel {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* Görsel Merkezli Kart Alanı */
+    .art-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d0d14;
+    }
+
+    .art-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .art-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.16);
+      background: radial-gradient(circle at top, #262640, #0b0b12);
+    }
+
+    .art-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 7, 12, 0.72) 0%,
+        rgba(7, 7, 12, 0.12) 45%,
+        rgba(7, 7, 12, 0.86) 100%
+      );
+      pointer-events: none;
+    }
+
+    .overlay-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .power-badge {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .owner-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      background: rgba(0, 0, 0, 0.48);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .overlay-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-title-txt {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.15;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .card-sub-txt {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Form ve Butonlar */
+    .form-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    .heading {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .status {
+      font-size: 0.74rem;
+      min-height: 16px;
+      text-align: center;
+      color: var(--ok);
+    }
+
+    .status.err {
+      color: #fda4af;
+    }
+
+    /* Koleksiyon Grid */
+    .col-grid {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .col-card {
+      position: relative;
+      height: 148px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      color: #fff;
+    }
+
+    .col-card.picked {
+      border: 2px solid var(--gold);
+    }
+
+    .col-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .col-card-ov {
+      position: absolute;
+      inset: 0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.85));
+    }
+
+    .col-pwr {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .col-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .col-meta {
+      font-size: 0.68rem;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">GÖRSEL GÜÇ KOLEKSİYONU</div>
+      <div class="pill" id="sessionPill">Giriş Yok</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabAuth">Giriş Bilgileri</button>
+      <button class="tab" id="tabDraw" disabled>Güç Çek</button>
+      <button class="tab" id="tabCol" disabled>Koleksiyon</button>
+    </div>
+
+    <div class="panel-wrap">
+      <!-- 1. KOLEKSİYON GİRİŞ BİLGİLERİ OLUŞTUR / GİRİŞ & YEDEK -->
+      <section class="panel active" id="panelAuth">
+        <div class="form-box">
+          <div class="heading">Koleksiyon Giriş Bilgileri Oluştur</div>
+          <div class="desc">
+            Hesap kurtarma yoktur. Benzersiz kullanıcı ismini ve şifreni gir. Yedek yüklerken de aynı kullanıcı ismi ve şifre zorunludur.
+          </div>
+          <input id="authUser" class="input" type="text" placeholder="Benzersiz Kullanıcı İsmi" maxlength="24" autocomplete="username" />
+          <input id="authPass" class="input" type="password" placeholder="Şifre (en az 4 karakter)" maxlength="40" autocomplete="current-password" />
+          <button id="authSubmit" class="btn">Giriş Yap / Koleksiyon Oluştur</button>
+          <div id="authStatus" class="status"></div>
+        </div>
+
+        <div class="form-box" style="margin-top:0;">
+          <div class="row">
+            <button id="exportBtn" class="btn-ghost" disabled>Yedek İndir (.json)</button>
+            <button id="importBtn" class="btn-ghost">Yedek Yükle</button>
+            <input id="importFile" type="file" accept=".json,application/json" style="display:none;" />
+          </div>
+          <div id="backupStatus" class="status"></div>
+        </div>
+      </section>
+
+      <!-- 2. GÖRSEL ÜZERİNDE GÜÇ ÇEKİLİŞİ -->
+      <section class="panel" id="panelDraw">
+        <div class="art-stage">
+          <img id="drawImg" src="assets/fox_base.jpg" alt="Kart Görseli" />
+          <div id="drawFallback" class="art-fallback">GÜÇ</div>
+          <div class="art-overlay">
+            <div class="overlay-top">
+              <div id="drawPower" class="power-badge">GÜÇ 0</div>
+              <div id="drawUser" class="owner-badge">@kullanici</div>
+            </div>
+            <div class="overlay-bottom">
+              <div id="drawTitle" class="card-title-txt">Güç Çekmeye Hazır</div>
+              <div id="drawInfo" class="card-sub-txt">Aynı görseller farklı sayısal güçlerle gelir.</div>
+            </div>
+          </div>
+        </div>
+
+        <button id="drawBtn" class="btn">Yeni Güç Üret (Görseli Çek)</button>
+        <div id="drawStatus" class="status"></div>
+      </section>
+
+      <!-- 3. KOLEKSİYON & AYNI GÖRSELLERLE GÜÇ BİRLEŞTİRME -->
+      <section class="panel" id="panelCol">
+        <div id="colGrid" class="col-grid"></div>
+        <div id="fuseHint" class="status">Birleştirip yeni güç üretmek için 2 kart seç</div>
+        <div class="row">
+          <button id="fuseBtn" class="btn" disabled>2 Kartı Birleştir</button>
+          <button id="logoutBtn" class="btn-ghost" style="max-width:96px;">Çıkış</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const VISUAL_POOL = [
+      { key: 'fox_base', title: 'Köz Tilkisi', img: 'assets/fox_base.jpg', minP: 110, maxP: 990 },
+      { key: 'drake_base', title: 'Fırtına Ejderi', img: 'assets/drake_base.jpg', minP: 140, maxP: 995 },
+      { key: 'owl_base', title: 'Krizma Baykuş', img: 'assets/owl_base.jpg', minP: 120, maxP: 980 },
+      { key: 'shadow_base', title: 'Gölge Avcısı', img: 'assets/shadow_base.jpg', minP: 105, maxP: 975 },
+      { key: 'fox_evo_drk', title: 'Volkanik Fırtına Ejderi', img: 'assets/fox_evo_drk.jpg', minP: 500, maxP: 999 },
+      { key: 'fox_evo_owl', title: 'Güneş Kristali Tilkisi', img: 'assets/fox_evo_owl.jpg', minP: 520, maxP: 999 },
+      { key: 'drake_evo_owl', title: 'Yıldırım Kehaneti Baykuşu', img: 'assets/drake_evo_owl.jpg', minP: 480, maxP: 998 },
+      { key: 'owl_evo_shd', title: 'Gölge Prizma Muhafızı', img: 'assets/owl_evo_shd.jpg', minP: 460, maxP: 997 },
+      { key: 'shadow_evo_spr', title: 'Karanlık Kıvılcım Suikastçısı', img: 'assets/shadow_evo_spr.jpg', minP: 450, maxP: 996 }
+    ];
+
+    let activeUser = null;
+    let pickedIndices = [];
+    let pendingBackupPayload = null;
+
+    const el = (id) => document.getElementById(id);
+
+    async function hashCreds(username, password) {
+      const data = new TextEncoder().encode(`${username}:${password}`);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function loadStore() {
+      return JSON.parse(localStorage.getItem('ggk_store_v1') || '{}');
+    }
+
+    function saveStore(store) {
+      localStorage.setItem('ggk_store_v1', JSON.stringify(store));
+    }
+
+    function persistUser() {
+      if (!activeUser) return;
+      const store = loadStore();
+      store[activeUser.username] = activeUser;
+      saveStore(store);
+    }
+
+    function switchPanel(name) {
+      ['panelAuth', 'panelDraw', 'panelCol'].forEach((id) => el(id).classList.remove('active'));
+      ['tabAuth', 'tabDraw', 'tabCol'].forEach((id) => el(id).classList.remove('active'));
+
+      if (name === 'auth') {
+        el('panelAuth').classList.add('active');
+        el('tabAuth').classList.add('active');
+      } else if (name === 'draw') {
+        el('panelDraw').classList.add('active');
+        el('tabDraw').classList.add('active');
+      } else if (name === 'col') {
+        el('panelCol').classList.add('active');
+        el('tabCol').classList.add('active');
+        renderCollection();
+      }
+    }
+
+    function applyArtWithText(visual, power, labelExtra = '') {
+      const img = el('drawImg');
+      const fb = el('drawFallback');
+      fb.style.display = 'none';
+      img.onload = () => { fb.style.display = 'none'; };
+      img.onerror = () => { fb.style.display = 'flex'; };
+      img.src = visual.img;
+
+      el('drawPower').textContent = `GÜÇ ${power}`;
+      el('drawUser').textContent = `@${activeUser ? activeUser.username : 'koleksiyon'}`;
+      el('drawTitle').textContent = visual.title;
+      el('drawInfo').textContent = labelExtra || `Görsel: ${visual.key} · Sayısal Güç: ${power}`;
+    }
+
+    function syncSessionUI() {
+      const logged = Boolean(activeUser);
+      el('tabDraw').disabled = !logged;
+      el('tabCol').disabled = !logged;
+      el('exportBtn').disabled = !logged;
+      el('sessionPill').textContent = logged ? `@${activeUser.username} (${activeUser.cards.length})` : 'Giriş Yok';
+      if (logged && activeUser.cards.length > 0) {
+        const last = activeUser.cards[activeUser.cards.length - 1];
+        const vis = VISUAL_POOL.find((v) => v.key === last.key) || VISUAL_POOL[0];
+        applyArtWithText(vis, last.power, `Son Kart · Güç ${last.power}`);
+      }
+    }
+
+    el('authSubmit').addEventListener('click', async () => {
+      const username = el('authUser').value.trim().toLowerCase();
+      const password = el('authPass').value;
+      const st = el('authStatus');
+      st.classList.remove('err');
+
+      if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
+        st.classList.add('err');
+        st.textContent = 'Kullanıcı ismi 3-24 karakter (harf, rakam, _ . -) olmalı.';
+        return;
+      }
+      if (password.length < 4) {
+        st.classList.add('err');
+        st.textContent = 'Şifre en az 4 karakter olmalı.';
+        return;
+      }
+
+      const credHash = await hashCreds(username, password);
+      const store = loadStore();
+
+      if (store[username]) {
+        if (store[username].credHash !== credHash) {
+          st.classList.add('err');
+          st.textContent = 'Bu kullanıcı ismi için şifre hatalı.';
+          return;
+        }
+        activeUser = store[username];
+      } else {
+        activeUser = {
+          username,
+          credHash,
+          cards: []
+        };
+        store[username] = activeUser;
+        saveStore(store);
+      }
+
+      // Bekleyen bir yedek dosyası varsa şimdi girilen kullanıcı ve şifre ile doğrula
+      if (pendingBackupPayload) {
+        await tryApplyPendingBackup(username, password);
+      }
+
+      st.textContent = `Giriş yapıldı: @${activeUser.username}`;
+      syncSessionUI();
+      switchPanel('draw');
+    });
+
+    function generatePowerCard(visual, forcedMin = null, forcedMax = null) {
+      const low = forcedMin ?? visual.minP;
+      const high = forcedMax ?? visual.maxP;
+      const power = Math.floor(low + Math.random() * (high - low + 1));
+      return {
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        key: visual.key,
+        title: visual.title,
+        img: visual.img,
+        power
+      };
+    }
+
+    el('drawBtn').addEventListener('click', () => {
+      if (!activeUser) return;
+      const visual = VISUAL_POOL[Math.floor(Math.random() * VISUAL_POOL.length)];
+      const card = generatePowerCard(visual);
+      activeUser.cards.push(card);
+      persistUser();
+      syncSessionUI();
+      applyArtWithText(visual, card.power, `Yeni Çekiliş · Güç ${card.power}`);
+      el('drawStatus').textContent = `${visual.title} — Güç ${card.power} koleksiyona eklendi.`;
+    });
+
+    function renderCollection() {
+      const grid = el('colGrid');
+      grid.innerHTML = '';
+      if (!activeUser) return;
+
+      if (activeUser.cards.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:24px;font-size:0.8rem;">Henüz kart yok. Güç Çek sekmesinden kart üret.</div>';
+        el('fuseBtn').disabled = true;
+        return;
+      }
+
+      activeUser.cards.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `col-card ${pickedIndices.includes(idx) ? 'picked' : ''}`;
+        btn.innerHTML = `
+          <img src="${c.img}" alt="${c.title}" />
+          <div class="col-card-ov">
+            <div class="col-pwr">GÜÇ ${c.power}</div>
+            <div>
+              <div class="col-name">${c.title}</div>
+              <div class="col-meta">#${idx + 1}</div>
+            </div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          if (pickedIndices.includes(idx)) {
+            pickedIndices = pickedIndices.filter((x) => x !== idx);
+          } else if (pickedIndices.length < 2) {
+            pickedIndices.push(idx);
+          } else {
+            pickedIndices = [pickedIndices[1], idx];
+          }
+          renderCollection();
+        });
+        grid.appendChild(btn);
+      });
+
+      el('fuseBtn').disabled = pickedIndices.length !== 2;
+      el('fuseHint').textContent = pickedIndices.length === 2
+        ? '2 kart seçildi: Birleştirmeye hazır'
+        : `Seçili: ${pickedIndices.length}/2 kart`;
+    }
+
+    el('fuseBtn').addEventListener('click', () => {
+      if (!activeUser || pickedIndices.length !== 2) return;
+      const [i, j] = pickedIndices;
+      const c1 = activeUser.cards[i];
+      const c2 = activeUser.cards[j];
+      if (!c1 || !c2) return;
+
+      // Aynı veya farklı görseli kullanarak daha yüksek sayısal güçte birleşim kartı üret
+      const targetVisual = VISUAL_POOL[Math.floor(Math.random() * VISUAL_POOL.length)];
+      const baseAvg = Math.round((c1.power + c2.power) / 2);
+      const minBoost = Math.min(999, Math.max(200, baseAvg + 25));
+      const maxBoost = Math.min(999, Math.max(minBoost, baseAvg + 160));
+      const fusedCard = generatePowerCard(targetVisual, minBoost, maxBoost);
+
+      activeUser.cards.push(fusedCard);
+      pickedIndices = [];
+      persistUser();
+      syncSessionUI();
+      applyArtWithText(targetVisual, fusedCard.power, `Birleşim Gücü: ${c1.power} + ${c2.power} → ${fusedCard.power}`);
+      switchPanel('draw');
+      el('drawStatus').textContent = `Birleşim tamamlandı! Yeni Güç: ${fusedCard.power}`;
+    });
+
+    el('exportBtn').addEventListener('click', () => {
+      if (!activeUser) return;
+      const backup = {
+        schema: 'ggk_backup_strict_v1',
+        username: activeUser.username,
+        credHash: activeUser.credHash,
+        cards: activeUser.cards,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `koleksiyon-${activeUser.username}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      el('backupStatus').classList.remove('err');
+      el('backupStatus').textContent = 'Yedek dosyası indirildi.';
+    });
+
+    async function tryApplyPendingBackup(username, password) {
+      const st = el('backupStatus');
+      if (!pendingBackupPayload) return false;
+      const p = pendingBackupPayload;
+
+      if (!username || !password) {
+        st.classList.add('err');
+        st.textContent = 'Yedek yüklemek için kullanıcı ismini ve şifreni gir.';
+        return false;
+      }
+
+      const enteredHash = await hashCreds(username.trim().toLowerCase(), password);
+      if (p.username !== username.trim().toLowerCase() || p.credHash !== enteredHash) {
+        st.classList.add('err');
+        st.textContent = 'Kullanıcı ismi veya şifre yedek ile uyuşmuyor!';
+        return false;
+      }
+
+      activeUser = {
+        username: p.username,
+        credHash: p.credHash,
+        cards: Array.isArray(p.cards) ? p.cards : []
+      };
+      persistUser();
+      pendingBackupPayload = null;
+      st.classList.remove('err');
+      st.textContent = `@${activeUser.username} yedeği doğrulandı ve yüklendi.`;
+      syncSessionUI();
+      switchPanel('col');
+      return true;
+    }
+
+    el('importBtn').addEventListener('click', () => {
+      el('importFile').click();
+    });
+
+    el('importFile').addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      const st = el('backupStatus');
+      st.classList.remove('err');
+      if (!file) return;
+
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed.schema !== 'ggk_backup_strict_v1' || !parsed.username || !parsed.credHash) {
+          st.classList.add('err');
+          st.textContent = 'Geçersiz yedek formatı.';
+          return;
+        }
+        pendingBackupPayload = parsed;
+        const u = el('authUser').value;
+        const pw = el('authPass').value;
+        await tryApplyPendingBackup(u, pw);
+      } catch {
+        st.classList.add('err');
+        st.textContent = 'Yedek dosyası okunamadı.';
+      } finally {
+        ev.target.value = '';
+      }
+    });
+
+    el('tabAuth').addEventListener('click', () => switchPanel('auth'));
+    el('tabDraw').addEventListener('click', () => activeUser && switchPanel('draw'));
+    el('tabCol').addEventListener('click', () => activeUser && switchPanel('col'));
+    el('logoutBtn').addEventListener('click', () => {
+      activeUser = null;
+      pickedIndices = [];
+      syncSessionUI();
+      switchPanel('auth');
+    });
+  </script>
+</body>
+</html>
