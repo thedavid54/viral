@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kader Sayacı 3D</title>
+  <style>
+    :root {
+      --bg: #07070c;
+      --panel: #101019;
+      --panel-2: #171724;
+      --border: #252538;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --accent: #ec4899;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", "Noto Sans CJK SC", "Noto Sans JP", sans-serif;
+    }
+
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% -5%, #231a54 0%, var(--bg) 65%);
+      color: var(--text);
+    }
+
+    .app-shell {
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 1.02rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #a5b4fc, #f472b6, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #c7d2fe;
+      white-space: nowrap;
+    }
+
+    .lang-select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .album-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stepper {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0;
+      flex-shrink: 0;
+    }
+
+    .step-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      transition: background 0.3s;
+    }
+
+    .step-bar.active {
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+    }
+
+    .ref-banner {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.16));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      margin-bottom: 8px;
+      display: none;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen-header {
+      text-align: center;
+    }
+
+    .screen-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .screen-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .drum-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: auto 0;
+      width: 100%;
+    }
+
+    .name-input {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .name-input:focus {
+      border-color: var(--primary);
+    }
+
+    .drum-machine {
+      display: flex;
+      gap: 10px;
+      padding: 16px 20px;
+      background: linear-gradient(180deg, #08080f 0%, #141423 50%, #08080f 100%);
+      border: 2px solid #2e2e49;
+      border-radius: 20px;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85), 0 14px 32px rgba(99, 102, 241, 0.18);
+      position: relative;
+      perspective: 900px;
+      direction: ltr;
+    }
+
+    .drum-machine::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 7, 12, 0.85) 0%,
+        rgba(7, 7, 12, 0) 28%,
+        rgba(7, 7, 12, 0) 72%,
+        rgba(7, 7, 12, 0.85) 100%
+      );
+      pointer-events: none;
+    }
+
+    .reel-viewport {
+      width: 74px;
+      height: 106px;
+      overflow: hidden;
+      position: relative;
+      border-radius: 12px;
+      background: #0c0c15;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 600px;
+    }
+
+    .reel-cylinder {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 2.5s cubic-bezier(0.12, 0.88, 0.18, 1);
+    }
+
+    .digit-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.9rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 16px rgba(129, 140, 248, 0.65);
+      backface-visibility: hidden;
+      user-select: none;
+    }
+
+    .odds-mini {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .card-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .card-frame {
+      height: 100%;
+      max-height: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      background: #090910;
+    }
+
+    #cardCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .synergy-pill {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+      margin-bottom: 6px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-share {
+      flex: 1;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #05140e;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      font-size: 0.74rem;
+      color: #6ee7b7;
+      text-align: center;
+      min-height: 16px;
+      margin-top: 4px;
+    }
+
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      overflow-y: auto;
+      margin: 8px 0;
+      flex: 1;
+    }
+
+    .mini-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-card.locked {
+      opacity: 0.42;
+    }
+
+    .mini-rarity {
+      font-size: 0.65rem;
+      font-weight: 800;
+    }
+
+    .mini-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .mini-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand" id="brandTitle">✦ KADER 3D</div>
+      <div class="top-controls">
+        <div class="pill" id="quotaDisplay">⚡ 5</div>
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="tr">TR</option>
+          <option value="en">EN</option>
+          <option value="ru">RU</option>
+          <option value="ar">AR</option>
+          <option value="zh">ZH</option>
+          <option value="ja">JA</option>
+          <option value="de">DE</option>
+        </select>
+        <button class="album-btn" id="toggleAlbumBtn">🃏 0/6</button>
+      </div>
+    </header>
+
+    <div class="stepper">
+      <div class="step-bar active" id="bar1"></div>
+      <div class="step-bar" id="bar2"></div>
+      <div class="step-bar" id="bar3"></div>
+    </div>
+
+    <div class="ref-banner" id="refBanner"></div>
+
+    <main class="stage">
+      <section class="screen active" id="step1">
+        <div class="screen-header">
+          <div class="screen-title" id="step1Title">Adım 1 · 3D Şans Numaran</div>
+          <div class="screen-sub" id="step1Sub">Butona bas, sayılar 3D dönsün ve kartın oluşsun.</div>
+        </div>
+
+        <div class="drum-wrapper">
+          <input type="text" id="playerName" class="name-input" maxlength="20" />
+
+          <div class="drum-machine">
+            <div class="reel-viewport"><div class="reel-cylinder" id="reel0"></div></div>
+            <div class="reel-viewport"><div class="reel-cylinder" id="reel1"></div></div>
+            <div class="reel-viewport"><div class="reel-cylinder" id="reel2"></div></div>
+          </div>
+
+          <div class="odds-mini" id="oddsMini"></div>
+        </div>
+
+        <div>
+          <button class="btn-primary" id="spinBtn"></button>
+          <div class="toast" id="timerText"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="step2">
+        <div class="screen-header">
+          <div class="screen-title" id="resultHeading"></div>
+          <div class="screen-sub" id="step2Sub"></div>
+        </div>
+
+        <div class="card-stage">
+          <div class="card-frame">
+            <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <div class="synergy-pill" id="synergyBox"></div>
+          <div class="action-row">
+            <button class="btn-share" id="shareBtn"></button>
+            <button class="btn-ghost" id="againBtn"></button>
+          </div>
+          <div class="toast" id="toastMsg"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="step3">
+        <div class="screen-header">
+          <div class="screen-title" id="albumTitle"></div>
+          <div class="screen-sub" id="albumSub"></div>
+        </div>
+
+        <div class="collection-grid" id="collectionGrid"></div>
+
+        <button class="btn-primary" id="backFromAlbumBtn"></button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPPORTED_LANGS = ['tr', 'en', 'ru', 'ar', 'zh', 'ja', 'de'];
+
+    const I18N = {
+      tr: {
+        brand: '✦ KADER 3D',
+        quota: (n) => `⚡ ${n} Hak`,
+        albumShort: (u, t) => `🃏 ${u}/${t}`,
+        namePlaceholder: 'Adın veya Rumuzun (İsteğe bağlı)',
+        defaultPlayer: 'Gezgin',
+        defaultFriend: 'Arkadaşın',
+        step1Title: 'Adım 1 · 3D Şans Numaran',
+        step1Sub: 'Butona bas, sayılar 3D dönsün ve kartın oluşsun.',
+        spinBtn: '🎲 3D SAYILARI DÖNDÜR (1 HAK)',
+        noQuotaBtn: 'GÜNLÜK HAKKIN DOLDU',
+        timer: (t) => `Yeni 5 hak için kalan süre: ${t}`,
+        step2Sub: 'Kartını ve davet linkini tek tıkla paylaş.',
+        shareBtn: '🚀 Kartı & Linki Paylaş',
+        againBtn: '↻ Tekrar',
+        albumTitle: 'Kart Koleksiyonun',
+        albumSub: 'Açtığın tüm nadirlik kartları burada saklanır.',
+        backBtn: '← Sayaca Geri Dön',
+        rarity: { LEGENDARY: 'EFSANEVİ', EPIC: 'EPİK', RARE: 'NADİR', COMMON: 'SIRADAN' },
+        odds: ['● Efsanevi %4', '● Epik %12', '● Nadir %44', '● Sıradan %40'],
+        unlockedText: (n) => `${n} kez açıldı`,
+        lockedText: 'Henüz kilitli',
+        refBanner: (name, rarity, card) => `⚔️ <strong>${name}</strong> bugün <strong>[${rarity} · ${card}]</strong> çekti! Sayıları döndür ve uyumunu ölç.`,
+        synergy: (name, score) => `⚔️ <strong>${name}</strong> ile uyum puanın: <strong>%${score}</strong>`,
+        bonusToast: '🎁 Paylaşım bonusu: +1 ekstra hak eklendi!',
+        copiedToast: '✓ Kart PNG indirildi & davet metni kopyalandı!',
+        cardNoLabel: (num) => `NO: ${num}`,
+        cardPlayerLine: (player, code) => `${player} · Seri #${code}`,
+        cardSynergyLine: (name, score) => `⚔️ ${name} ile Uyum: %${score}`,
+        cardSynergyPair: (a, b) => `${a} × ${b}`,
+        cardCtaTitle: 'SENİN ŞANS NUMARAN KAÇ ÇIKACAK?',
+        cardCtaSub: 'Sayıları döndür, kartını gör ve kıyasla →',
+        shareTitle: 'Kader 3D Kartım',
+        shareText: (player, num, rarity, label, url) =>
+          `${player} [${num}] numarasıyla [${rarity} — ${label}] kartını çekti! 🔥 Bakalım sana ne çıkacak? Tıkla, kartını gör ve paylaş:\n${url}`,
+        cards: {
+          STR: { label: 'Gölge Stratejist', desc: 'Herkes hamlesini yaparken sen üç adım sonrasını çoktan kurguladın. Bugün kontrol tamamen sende.' },
+          KRN: { label: 'Sessiz Fırtına', desc: 'Dışarıdan sakin görünüyorsun ama içeride büyük bir sıçramanın enerjisi birikiyor.' },
+          KSP: { label: 'Kuzey Yıldızı', desc: 'Belirsizliklerin ortasında yönünü kaybetmeyen nadir kişilerdensin. Bugün yeni bir kapı açılıyor.' },
+          KLC: { label: 'Demir İrade', desc: 'Başladığın işi yarım bırakmayan o inatçı duruş bugün somut bir geri dönüş üretiyor.' },
+          AYN: { label: 'Gece Gezgini', desc: 'En keskin fikirlerin sessizlik çöktüğünde beliriyor. Bugün kendi ritmine güven.' },
+          KVL: { label: 'Ani Kıvılcım', desc: 'Küçük bir mesaj veya anlık karar günün rengini değiştirebilir. Gözünü açık tut.' }
+        }
+      },
+      en: {
+        brand: '✦ FATE 3D',
+        quota: (n) => `⚡ ${n} Left`,
+        albumShort: (u, t) => `🃏 ${u}/${t}`,
+        namePlaceholder: 'Your Name or Nickname (Optional)',
+        defaultPlayer: 'Voyager',
+        defaultFriend: 'A Friend',
+        step1Title: 'Step 1 · Your 3D Lucky Number',
+        step1Sub: 'Tap the button, spin the 3D digits, and reveal your card.',
+        spinBtn: '🎲 SPIN 3D DIGITS (1 TURN)',
+        noQuotaBtn: 'DAILY LIMIT REACHED',
+        timer: (t) => `Next 5 turns in: ${t}`,
+        step2Sub: 'Share your card and invite link in one tap.',
+        shareBtn: '🚀 Share Card & Link',
+        againBtn: '↻ Again',
+        albumTitle: 'Your Card Collection',
+        albumSub: 'Every rarity card you unlock is saved locally.',
+        backBtn: '← Back to Counter',
+        rarity: { LEGENDARY: 'LEGENDARY', EPIC: 'EPIC', RARE: 'RARE', COMMON: 'COMMON' },
+        odds: ['● Legendary 4%', '● Epic 12%', '● Rare 44%', '● Common 40%'],
+        unlockedText: (n) => `Pulled ${n}x`,
+        lockedText: 'Locked',
+        refBanner: (name, rarity, card) => `⚔️ <strong>${name}</strong> pulled <strong>[${rarity} · ${card}]</strong> today! Spin and check your match.`,
+        synergy: (name, score) => `⚔️ Match score with <strong>${name}</strong>: <strong>${score}%</strong>`,
+        bonusToast: '🎁 Share bonus: +1 extra turn unlocked!',
+        copiedToast: '✓ Card PNG saved & invite text copied!',
+        cardNoLabel: (num) => `NO: ${num}`,
+        cardPlayerLine: (player, code) => `${player} · Serial #${code}`,
+        cardSynergyLine: (name, score) => `⚔️ Match with ${name}: ${score}%`,
+        cardSynergyPair: (a, b) => `${a} × ${b}`,
+        cardCtaTitle: 'WHAT WILL YOUR LUCKY NUMBER BE?',
+        cardCtaSub: 'Spin the 3D digits, get your card & compare →',
+        shareTitle: 'My Fate 3D Card',
+        shareText: (player, num, rarity, label, url) =>
+          `${player} pulled [${rarity} — ${label}] with number [${num}]! 🔥 What will you get? Tap to see your card & share:\n${url}`,
+        cards: {
+          STR: { label: 'Shadow Strategist', desc: 'While others react, you have already mapped three moves ahead. Full control is yours today.' },
+          KRN: { label: 'Quiet Tempest', desc: 'Calm on the outside, yet a powerful breakthrough is building energy within.' },
+          KSP: { label: 'North Star', desc: 'Rarely lost in uncertainty, you spot the right opening when others hesitate.' },
+          KLC: { label: 'Iron Will', desc: 'Unshakable follow-through turns steady effort into a concrete reward today.' },
+          AYN: { label: 'Night Wanderer', desc: 'Your sharpest insights surface in quiet hours. Trust your own rhythm today.' },
+          KVL: { label: 'Sudden Spark', desc: 'One brief message or spontaneous choice can shift the day. Stay alert.' }
+        }
+      },
+      ru: {
+        brand: '✦ СУДЬБА 3D',
+        quota: (n) => `⚡ ${n} Попыток`,
+        albumShort: (u, t) => `🃏 ${u}/${t}`,
+        namePlaceholder: 'Имя или никнейм (необязательно)',
+        defaultPlayer: 'Искатель',
+        defaultFriend: 'Друг',
+        step1Title: 'Шаг 1 · Ваше счастливое 3D-число',
+        step1Sub: 'Нажмите кнопку, запустите 3D-цифры и откройте карту.',
+        spinBtn: '🎲 КРУТИТЬ 3D-ЦИФРЫ (1 ПОПЫТКА)',
+        noQuotaBtn: 'ЛИМИТ НА СЕГОДНЯ ИСЧЕРПАН',
+        timer: (t) => `Новые 5 попыток через: ${t}`,
+        step2Sub: 'Поделитесь картой и ссылкой в одно касание.',
+        shareBtn: '🚀 Поделиться картой и ссылкой',
+        againBtn: '↻ Ещё раз',
+        albumTitle: 'Ваша коллекция карт',
+        albumSub: 'Все открытые карты сохраняются в браузере.',
+        backBtn: '← Назад к счётчику',
+        rarity: { LEGENDARY: 'ЛЕГЕНДАРНАЯ', EPIC: 'ЭПИЧЕСКАЯ', RARE: 'РЕДКАЯ', COMMON: 'ОБЫЧНАЯ' },
+        odds: ['● Легендарная 4%', '● Эпическая 12%', '● Редкая 44%', '● Обычная 40%'],
+        unlockedText: (n) => `Выпало: ${n}`,
+        lockedText: 'Закрыто',
+        refBanner: (name, rarity, card) => `⚔️ <strong>${name}</strong> сегодня вытянул(а) <strong>[${rarity} · ${card}]</strong>! Крутите цифры и проверьте совместимость.`,
+        synergy: (name, score) => `⚔️ Совместимость с <strong>${name}</strong>: <strong>${score}%</strong>`,
+        bonusToast: '🎁 Бонус за репост: +1 попытка!',
+        copiedToast: '✓ PNG сохранён, текст приглашения скопирован!',
+        cardNoLabel: (num) => `№: ${num}`,
+        cardPlayerLine: (player, code) => `${player} · Код #${code}`,
+        cardSynergyLine: (name, score) => `⚔️ Совместимость с ${name}: ${score}%`,
+        cardSynergyPair: (a, b) => `${a} × ${b}`,
+        cardCtaTitle: 'КАКОЕ ЧИСЛО ВЫПАДЕТ ТЕБЕ?',
+        cardCtaSub: 'Крути 3D-цифры, открой карту и сравни →',
+        shareTitle: 'Моя карта Судьба 3D',
+        shareText: (player, num, rarity, label, url) =>
+          `${player} вытянул(а) карту [${rarity} — ${label}] под номером [${num}]! 🔥 А что выпадет тебе? Открой свою карту и поделись:\n${url}`,
+        cards: {
+          STR: { label: 'Теневой стратег', desc: 'Пока другие реагируют, вы уже просчитали три шага вперёд. Сегодня ход за вами.' },
+          KRN: { label: 'Тихая буря', desc: 'Внешнее спокойствие скрывает мощный импульс для резкого рывка.' },
+          KSP: { label: 'Северная звезда', desc: 'Вы сохраняете ориентир там, где другие теряются. Сегодня откроется нужная дверь.' },
+          KLC: { label: 'Железная воля', desc: 'Упорство и доведение дел до конца принесут сегодня ощутимый результат.' },
+          AYN: { label: 'Ночной странник', desc: 'Самые точные идеи приходят в тишине. Доверьтесь своему ритму.' },
+          KVL: { label: 'Внезапная искра', desc: 'Короткий знак или спонтанное решение могут изменить ход дня.' }
+        }
+      },
+      ar: {
+        brand: '✦ عداد القدر 3D',
+        quota: (n) => `⚡ ${n} محاولات`,
+        albumShort: (u, t) => `🃏 ${u}/${t}`,
+        namePlaceholder: 'الاسم أو اللقب (اختياري)',
+        defaultPlayer: 'رحالة',
+        defaultFriend: 'صديقك',
+        step1Title: 'الخطوة 1 · رقم حظك ثلاثي الأبعاد',
+        step1Sub: 'اضغط الزر لتدوير الأرقام ثلاثية الأبعاد وكشف بطاقتك.',
+        spinBtn: '🎲 أدر أرقام 3D (محاولة واحدة)',
+        noQuotaBtn: 'انتهت محاولات اليوم',
+        timer: (t) => `تتجدد 5 محاولات خلال: ${t}`,
+        step2Sub: 'شارك بطاقتك ورابط الدعوة بلمسة واحدة.',
+        shareBtn: '🚀 مشاركة البطاقة والرابط',
+        againBtn: '↻ مرة أخرى',
+        albumTitle: 'مجموعة بطاقاتك',
+        albumSub: 'تُحفظ البطاقات التي تفتحها على جهازك.',
+        backBtn: '← العودة إلى العداد',
+        rarity: { LEGENDARY: 'أسطورية', EPIC: 'ملحمية', RARE: 'نادرة', COMMON: 'عادية' },
+        odds: ['● أسطورية 4%', '● ملحمية 12%', '● نادرة 44%', '● عادية 40%'],
+        unlockedText: (n) => `ظهرت ${n} مرة`,
+        lockedText: 'مغلقة',
+        refBanner: (name, rarity, card) => `⚔️ سحب <strong>${name}</strong> اليوم بطاقة <strong>[${rarity} · ${card}]</strong>! أدر الأرقام وقِس التوافق.`,
+        synergy: (name, score) => `⚔️ نسبة التوافق مع <strong>${name}</strong>: <strong>${score}%</strong>`,
+        bonusToast: '🎁 مكافأة المشاركة: +1 محاولة إضافية!',
+        copiedToast: '✓ تم حفظ PNG ونسخ نص الدعوة!',
+        cardNoLabel: (num) => `رقم: ${num}`,
+        cardPlayerLine: (player, code) => `${player} · رمز #${code}`,
+        cardSynergyLine: (name, score) => `⚔️ التوافق مع ${name}: ${score}%`,
+        cardSynergyPair: (a, b) => `${a} × ${b}`,
+        cardCtaTitle: 'ما رقم حظك الذي سيظهر؟',
+        cardCtaSub: 'أدر الأرقام ثلاثية الأبعاد، شاهد بطاقتك وقارن ←',
+        shareTitle: 'بطاقتي في عداد القدر 3D',
+        shareText: (player, num, rarity, label, url) =>
+          `حصل ${player} على بطاقة [${rarity} — ${label}] بالرقم [${num}]! 🔥 ماذا سيظهر لك؟ اضغط لترى بطاقتك وتشاركها:\n${url}`,
+        cards: {
+          STR: { label: 'استراتيجي الظل', desc: 'بينما يترقب الآخرون، رسمت خطواتك القادمة مسبقاً. زمام المبادرة بيدك اليوم.' },
+          KRN: { label: 'عاصفة هادئة', desc: 'هدوء ظاهر يخفي طاقة قوية تستعد لانطلاقة كبيرة.' },
+          KSP: { label: 'نجم الشمال', desc: 'تحافظ على وجهتك وسط الضباب وتلتقط الفرصة المناسبة في وقتها.' },
+          KLC: { label: 'إرادة الفولاذ', desc: 'الإصرار وإتمام ما بدأت يثمران نتيجة ملموسة اليوم.' },
+          AYN: { label: 'رحالة الليل', desc: 'أصفى أفكارك تظهر في الهدوء. ثق بإيقاعك الخاص اليوم.' },
+          KVL: { label: 'شرارة مباغتة', desc: 'رسالة عابرة أو قرار سريع قد يغيّر مجرى يومك. كن منتبهاً.' }
+        }
+      },
+      zh: {
+        brand: '✦ 命运3D转盘',
+        quota: (n) => `⚡ 剩余 ${n} 次`,
+        albumShort: (u, t) => `🃏 ${u}/${t}`,
+        namePlaceholder: '输入名字或昵称（可选）',
+        defaultPlayer: '旅人',
+        defaultFriend: '好友',
+        step1Title: '第1步 · 抽取3D幸运数字',
+        step1Sub: '点击按钮转动3D数字，生成你的专属卡片。',
+        spinBtn: '🎲 转动3D数字（消耗1次）',
+        noQuotaBtn: '今日次数已用完',
+        timer: (t) => `距离恢复5次机会还有：${t}`,
+        step2Sub: '一键分享卡片图片与邀请链接。',
+        shareBtn: '🚀 分享卡片与链接',
+        againBtn: '↻ 再抽一次',
+        albumTitle: '你的卡片图鉴',
+        albumSub: '已解锁的稀有卡片会保存在本地。',
+        backBtn: '← 返回数字转盘',
+        rarity: { LEGENDARY: '传说', EPIC: '史诗', RARE: '稀有', COMMON: '普通' },
+        odds: ['● 传说 4%', '● 史诗 12%', '● 稀有 44%', '● 普通 40%'],
+        unlockedText: (n) => `已抽中 ${n} 次`,
+        lockedText: '未解锁',
+        refBanner: (name, rarity, card) => `⚔️ <strong>${name}</strong> 今天抽到了 <strong>[${rarity} · ${card}]</strong>！快来转动数字测默契。`,
+        synergy: (name, score) => `⚔️ 与 <strong>${name}</strong> 的契合度：<strong>${score}%</strong>`,
+        bonusToast: '🎁 分享奖励：获得 +1 次额外抽奖！',
+        copiedToast: '✓ 已下载 PNG 并复制邀请文案！',
+        cardNoLabel: (num) => `编号: ${num}`,
+        cardPlayerLine: (player, code) => `${player} · 序列 #${code}`,
+        cardSynergyLine: (name, score) => `⚔️ 与 ${name} 契合度: ${score}%`,
+        cardSynergyPair: (a, b) => `${a} × ${b}`,
+        cardCtaTitle: '你的幸运数字会是多少？',
+        cardCtaSub: '转动3D数字，查看卡片并对比 →',
+        shareTitle: '我的命运3D卡片',
+        shareText: (player, num, rarity, label, url) =>
+          `${player} 凭数字 [${num}] 抽到了 [${rarity} — ${label}] 卡片！🔥 你会抽到什么？点击查看并分享：\n${url}`,
+        cards: {
+          STR: { label: '暗影策士', desc: '当他人还在观望，你已推演三步之后。今天主导权在你手中。' },
+          KRN: { label: '静谧风暴', desc: '外表沉着平静，内心正积蓄着破局跃升的能量。' },
+          KSP: { label: '北极星', desc: '在迷雾中依然辨明方向，今天将迎来关键契机。' },
+          KLC: { label: '钢铁意志', desc: '坚持到底的定力会在今天带来实实在在的回报。' },
+          AYN: { label: '夜行者', desc: '静谧时刻最易迸发灵感，今天顺从自己的节奏。' },
+          KVL: { label: '瞬间火花', desc: '一句偶遇的消息或即兴决定，可能点亮整天的走向。' }
+        }
+      },
+      ja: {
+        brand: '✦ 運命カウンター3D',
+        quota: (n) => `⚡ 残り ${n} 回`,
+        albumShort: (u, t) => `🃏 ${u}/${t}`,
+        namePlaceholder: '名前またはニックネーム（任意）',
+        defaultPlayer: '旅人',
+        defaultFriend: '友達',
+        step1Title: 'ステップ1 · 3Dラッキーナンバー',
+        step1Sub: 'ボタンを押して3D数字を回し、カードを作成しましょう。',
+        spinBtn: '🎲 3D数字を回す（1回消費）',
+        noQuotaBtn: '本日の回数上限に達しました',
+        timer: (t) => `次の5回リセットまで: ${t}`,
+        step2Sub: 'カード画像と招待リンクをワンタップで共有。',
+        shareBtn: '🚀 カードとリンクを共有',
+        againBtn: '↻ もう一度',
+        albumTitle: 'カードコレクション',
+        albumSub: '獲得したレアリティカードが保存されます。',
+        backBtn: '← カウンターへ戻る',
+        rarity: { LEGENDARY: 'レジェンド', EPIC: 'エピック', RARE: 'レア', COMMON: 'ノーマル' },
+        odds: ['● レジェンド 4%', '● エピック 12%', '● レア 44%', '● ノーマル 40%'],
+        unlockedText: (n) => `${n}回獲得`,
+        lockedText: '未解放',
+        refBanner: (name, rarity, card) => `⚔️ <strong>${name}</strong> さんが本日 <strong>[${rarity} · ${card}]</strong> を引きました！数字を回して相性をチェック。`,
+        synergy: (name, score) => `⚔️ <strong>${name}</strong> さんとの相性スコア: <strong>${score}%</strong>`,
+        bonusToast: '🎁 共有ボーナス: +1回追加されました！',
+        copiedToast: '✓ PNGを保存し、招待文をコピーしました！',
+        cardNoLabel: (num) => `NO: ${num}`,
+        cardPlayerLine: (player, code) => `${player} · コード #${code}`,
+        cardSynergyLine: (name, score) => `⚔️ ${name} との相性: ${score}%`,
+        cardSynergyPair: (a, b) => `${a} × ${b}`,
+        cardCtaTitle: 'あなたのラッキーナンバーは何番？',
+        cardCtaSub: '3D数字を回してカードを確認＆比較 →',
+        shareTitle: '運命カウンター3Dカード',
+        shareText: (player, num, rarity, label, url) =>
+          `${player} さんがナンバー [${num}] で [${rarity} — ${label}] カードを引きました！🔥 あなたは何が出る？タップして確認＆共有:\n${url}`,
+        cards: {
+          STR: { label: '影のストラテジスト', desc: '周囲が動く前に三手先を読んでいるあなた。今日は主導権を握れます。' },
+          KRN: { label: '静かな嵐', desc: '落ち着いた表情の裏側で、大きな飛躍のエネルギーが高まっています。' },
+          KSP: { label: '北極星', desc: '不確かさの中でも軸を見失わず、新しい扉が開くサインがあります。' },
+          KLC: { label: '鉄の意志', desc: 'やり抜く力が今日の確かな成果につながります。' },
+          AYN: { label: '夜の旅人', desc: '静かな時間に鋭いひらめきが訪れます。自分のペースを大切に。' },
+          KVL: { label: '突然の閃き', desc: 'ちょっとした出来事や直感が今日の流れを変えるかもしれません。' }
+        }
+      },
+      de: {
+        brand: '✦ SCHICKSAL 3D',
+        quota: (n) => `⚡ ${n} Übrig`,
+        albumShort: (u, t) => `🃏 ${u}/${t}`,
+        namePlaceholder: 'Name oder Spitzname (optional)',
+        defaultPlayer: 'Entdecker',
+        defaultFriend: 'Ein Freund',
+        step1Title: 'Schritt 1 · Deine 3D-Glückszahl',
+        step1Sub: 'Drücke den Button, drehe die 3D-Zahlen und ziehe deine Karte.',
+        spinBtn: '🎲 3D-ZAHLEN DREHEN (1 WURF)',
+        noQuotaBtn: 'TAGESLIMIT ERREICHT',
+        timer: (t) => `Nächste 5 Würfe in: ${t}`,
+        step2Sub: 'Teile Karte und Einladungslink mit einem Klick.',
+        shareBtn: '🚀 Karte & Link teilen',
+        againBtn: '↻ Nochmal',
+        albumTitle: 'Deine Kartensammlung',
+        albumSub: 'Freigeschaltete Karten werden lokal gespeichert.',
+        backBtn: '← Zurück zum Zähler',
+        rarity: { LEGENDARY: 'LEGENDE', EPIC: 'EPISCH', RARE: 'SELTEN', COMMON: 'GEWÖHNLICH' },
+        odds: ['● Legende 4%', '● Episch 12%', '● Selten 44%', '● Gewöhnlich 40%'],
+        unlockedText: (n) => `${n}x gezogen`,
+        lockedText: 'Gesperrt',
+        refBanner: (name, rarity, card) => `⚔️ <strong>${name}</strong> hat heute <strong>[${rarity} · ${card}]</strong> gezogen! Drehe und prüfe euren Match.`,
+        synergy: (name, score) => `⚔️ Match-Wert mit <strong>${name}</strong>: <strong>${score}%</strong>`,
+        bonusToast: '🎁 Teil-Bonus: +1 Extra-Wurf erhalten!',
+        copiedToast: '✓ PNG gespeichert & Einladungstext kopiert!',
+        cardNoLabel: (num) => `NR: ${num}`,
+        cardPlayerLine: (player, code) => `${player} · Code #${code}`,
+        cardSynergyLine: (name, score) => `⚔️ Match mit ${name}: ${score}%`,
+        cardSynergyPair: (a, b) => `${a} × ${b}`,
+        cardCtaTitle: 'WAS WIRD DEINE GLÜCKSZAHL SEIN?',
+        cardCtaSub: '3D-Zahlen drehen, Karte sehen & vergleichen →',
+        shareTitle: 'Meine Schicksal-3D-Karte',
+        shareText: (player, num, rarity, label, url) =>
+          `${player} hat mit der Zahl [${num}] die Karte [${rarity} — ${label}] gezogen! 🔥 Was ziehst du? Tipp drauf, sieh deine Karte & teile:\n${url}`,
+        cards: {
+          STR: { label: 'Schattenstratege', desc: 'Während andere reagieren, hast du drei Züge vorausgedacht. Heute gehört dir das Feld.' },
+          KRN: { label: 'Stiller Sturm', desc: 'Ruhig nach außen, doch innen baut sich Kraft für einen großen Sprung auf.' },
+          KSP: { label: 'Nordstern', desc: 'Du behältst die Richtung selbst im Nebel und erkennst die richtige Tür.' },
+          KLC: { label: 'Eiserner Wille', desc: 'Konsequentes Dranbleiben zahlt sich heute spürbar aus.' },
+          AYN: { label: 'Nachtwanderer', desc: 'In ruhigen Momenten entstehen deine klarsten Ideen. Folge deinem Takt.' },
+          KVL: { label: 'Plötzlicher Funke', desc: 'Ein kurzer Impuls oder Zufall kann den Tag spürbar wenden.' }
+        }
+      }
+    };
+
+    const CARD_META = [
+      { id: 'STR', rarityKey: 'LEGENDARY', weight: 4, minNum: 960, maxNum: 999, color: '#f59e0b', bg1: '#1d1103', bg2: '#78350f', artUrl: null },
+      { id: 'KRN', rarityKey: 'EPIC', weight: 12, minNum: 840, maxNum: 959, color: '#c084fc', bg1: '#160729', bg2: '#581c87', artUrl: null },
+      { id: 'KSP', rarityKey: 'RARE', weight: 22, minNum: 620, maxNum: 839, color: '#38bdf8', bg1: '#051929', bg2: '#0369a1', artUrl: null },
+      { id: 'KLC', rarityKey: 'RARE', weight: 22, minNum: 400, maxNum: 619, color: '#34d399', bg1: '#031f18', bg2: '#065f46', artUrl: null },
+      { id: 'AYN', rarityKey: 'COMMON', weight: 20, minNum: 200, maxNum: 399, color: '#94a3b8', bg1: '#0f172a', bg2: '#334155', artUrl: null },
+      { id: 'KVL', rarityKey: 'COMMON', weight: 20, minNum: 100, maxNum: 199, color: '#fb7185', bg1: '#210610', bg2: '#881337', artUrl: null }
+    ];
+
+    function detectBrowserLang() {
+      const saved = localStorage.getItem('fate3d_lang');
+      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+      const candidates = [...(navigator.languages || []), navigator.language || 'en'];
+      for (const raw of candidates) {
+        const code = String(raw).toLowerCase().split('-')[0];
+        if (SUPPORTED_LANGS.includes(code)) return code;
+      }
+      return 'en';
+    }
+
+    let currentLang = detectBrowserLang();
+    const t = () => I18N[currentLang] || I18N.en;
+
+    const BASE_DAILY_SPINS = 5;
+    const MAX_BONUS_SPINS = 2;
+
+    const reels = [
+      document.getElementById('reel0'),
+      document.getElementById('reel1'),
+      document.getElementById('reel2')
+    ];
+    const reelAngles = [0, 0, 0];
+
+    const langSelect = document.getElementById('langSelect');
+    const spinBtn = document.getElementById('spinBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const againBtn = document.getElementById('againBtn');
+    const toggleAlbumBtn = document.getElementById('toggleAlbumBtn');
+    const backFromAlbumBtn = document.getElementById('backFromAlbumBtn');
+    const quotaDisplay = document.getElementById('quotaDisplay');
+    const timerText = document.getElementById('timerText');
+    const toastMsg = document.getElementById('toastMsg');
+    const playerNameInput = document.getElementById('playerName');
+    const cardCanvas = document.getElementById('cardCanvas');
+    const cCtx = cardCanvas.getContext('2d');
+
+    let isRolling = false;
+    let currentCard = null;
+    let currentNumberStr = '000';
+    let currentCode = null;
+    let activeStep = 1;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const friendCardId = urlParams.get('card');
+    const friendName = (urlParams.get('name') || '').slice(0, 20);
+    const friendCard = CARD_META.find(c => c.id === friendCardId);
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function init3DReels() {
+      const radius = 150;
+      reels.forEach((reel) => {
+        reel.innerHTML = '';
+        for (let d = 0; d < 10; d++) {
+          const face = document.createElement('div');
+          face.className = 'digit-face';
+          face.textContent = d;
+          face.style.transform = `rotateX(${d * 36}deg) translateZ(${radius}px)`;
+          reel.appendChild(face);
+        }
+      });
+    }
+
+    function goToStep(stepNum) {
+      activeStep = stepNum;
+      document.querySelectorAll('.screen').forEach((s, idx) => s.classList.toggle('active', idx + 1 === stepNum));
+      document.querySelectorAll('.step-bar').forEach((b, idx) => b.classList.toggle('active', idx + 1 <= stepNum));
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function getQuotaState() {
+      const today = getTodayKey();
+      const saved = JSON.parse(localStorage.getItem('fate3d_quota') || '{}');
+      if (saved.date !== today) {
+        const fresh = { date: today, left: BASE_DAILY_SPINS, bonusUsed: 0 };
+        localStorage.setItem('fate3d_quota', JSON.stringify(fresh));
+        return fresh;
+      }
+      return saved;
+    }
+
+    function saveQuotaState(state) {
+      localStorage.setItem('fate3d_quota', JSON.stringify(state));
+    }
+
+    function getCollection() {
+      return JSON.parse(localStorage.getItem('fate3d_collection') || '{}');
+    }
+
+    function recordCollection(id) {
+      const col = getCollection();
+      col[id] = (col[id] || 0) + 1;
+      localStorage.setItem('fate3d_collection', JSON.stringify(col));
+      renderCollection();
+    }
+
+    function renderCollection() {
+      const col = getCollection();
+      const grid = document.getElementById('collectionGrid');
+      const tr = t();
+      let unlocked = 0;
+      grid.innerHTML = '';
+
+      CARD_META.forEach(c => {
+        const count = col[c.id] || 0;
+        if (count > 0) unlocked++;
+        const info = tr.cards[c.id];
+        const rarityLabel = tr.rarity[c.rarityKey];
+        const el = document.createElement('div');
+        el.className = `mini-card ${count > 0 ? 'unlocked' : 'locked'}`;
+        el.innerHTML = `
+          <div class="mini-rarity" style="color:${c.color}">${rarityLabel}</div>
+          <div class="mini-name">${count > 0 ? escapeHtml(info.label) : '???'}</div>
+          <div class="mini-meta">${count > 0 ? tr.unlockedText(count) : tr.lockedText}</div>
+        `;
+        grid.appendChild(el);
+      });
+
+      toggleAlbumBtn.textContent = tr.albumShort(unlocked, CARD_META.length);
+    }
+
+    function updateQuotaUI() {
+      const state = getQuotaState();
+      const tr = t();
+      quotaDisplay.textContent = tr.quota(state.left);
+      if (state.left <= 0) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = tr.noQuotaBtn;
+        againBtn.disabled = true;
+      } else if (!isRolling) {
+        spinBtn.disabled = false;
+        spinBtn.textContent = tr.spinBtn;
+        againBtn.disabled = false;
+      }
+    }
+
+    function updateCountdown() {
+      const state = getQuotaState();
+      if (state.left > 0) {
+        timerText.textContent = '';
+        return;
+      }
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const diff = tomorrow - now;
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      timerText.textContent = t().timer(`${h}:${m}:${s}`);
+    }
+
+    function applyLanguage(lang) {
+      currentLang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+      localStorage.setItem('fate3d_lang', currentLang);
+      langSelect.value = currentLang;
+
+      const isRtl = currentLang === 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+
+      const tr = t();
+      document.title = tr.brand;
+      document.getElementById('brandTitle').textContent = tr.brand;
+      playerNameInput.placeholder = tr.namePlaceholder;
+      document.getElementById('step1Title').textContent = tr.step1Title;
+      document.getElementById('step1Sub').textContent = tr.step1Sub;
+      document.getElementById('step2Sub').textContent = tr.step2Sub;
+      shareBtn.textContent = tr.shareBtn;
+      againBtn.textContent = tr.againBtn;
+      document.getElementById('albumTitle').textContent = tr.albumTitle;
+      document.getElementById('albumSub').textContent = tr.albumSub;
+      backFromAlbumBtn.textContent = tr.backBtn;
+
+      const colors = ['#f59e0b', '#c084fc', '#38bdf8', '#94a3b8'];
+      document.getElementById('oddsMini').innerHTML = tr.odds
+        .map((txt, idx) => `<span style="color:${colors[idx]}">${escapeHtml(txt)}</span>`)
+        .join('');
+
+      if (friendCard) {
+        const fLabel = tr.cards[friendCard.id].label;
+        const fRarity = tr.rarity[friendCard.rarityKey];
+        const fName = friendName || tr.defaultFriend;
+        const refBanner = document.getElementById('refBanner');
+        refBanner.style.display = 'block';
+        refBanner.innerHTML = tr.refBanner(escapeHtml(fName), escapeHtml(fRarity), escapeHtml(fLabel));
+      }
+
+      updateQuotaUI();
+      updateCountdown();
+      renderCollection();
+
+      if (currentCard) {
+        const info = tr.cards[currentCard.id];
+        const rarityLabel = tr.rarity[currentCard.rarityKey];
+        document.getElementById('resultHeading').textContent = `${currentNumberStr} · ${rarityLabel}`;
+        const synergy = buildSynergyData(currentCard);
+        const synBox = document.getElementById('synergyBox');
+        if (synergy) {
+          synBox.style.display = 'block';
+          synBox.innerHTML = tr.synergy(escapeHtml(synergy.friendName), synergy.score);
+        }
+        renderResultCard(currentCard, info, rarityLabel, currentNumberStr, currentCode, synergy);
+      }
+    }
+
+    function pickWeightedCard() {
+      const total = CARD_META.reduce((s, c) => s + c.weight, 0);
+      let r = Math.random() * total;
+      for (const c of CARD_META) {
+        r -= c.weight;
+        if (r <= 0) return c;
+      }
+      return CARD_META[CARD_META.length - 1];
+    }
+
+    function spinReelsToNumber(numStr) {
+      const digits = numStr.split('').map(Number);
+      digits.forEach((digit, idx) => {
+        const extraTurns = (4 + idx * 2) * 360;
+        const targetFaceAngle = -digit * 36;
+        const currentMod = reelAngles[idx] % 360;
+        const delta = (targetFaceAngle - currentMod - 360) % 360;
+        reelAngles[idx] += delta - extraTurns;
+
+        reels[idx].style.transition = `transform ${2.0 + idx * 0.45}s cubic-bezier(0.12, 0.88, 0.18, 1)`;
+        reels[idx].style.transform = `rotateX(${reelAngles[idx]}deg)`;
+      });
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text).split(' ');
+      let line = '';
+      let curY = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, curY);
+          line = words[i] + ' ';
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line.trim(), x, curY);
+      return curY;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.closePath();
+    }
+
+    function drawEmblemArtwork(ctx, card, cx, cy, radius) {
+      ctx.save();
+      ctx.strokeStyle = card.color + '55';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = card.color;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        const rInner = i % 2 === 0 ? radius * 0.25 : radius * 0.12;
+        const rOuter = i % 2 === 0 ? radius * 0.88 : radius * 0.52;
+        const x1 = cx + Math.cos(ang) * rInner;
+        const y1 = cy + Math.sin(ang) * rInner;
+        const x2 = cx + Math.cos(ang) * rOuter;
+        const y2 = cy + Math.sin(ang) * rOuter;
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderResultCard(card, info, rarityLabel, numStr, code, synergy) {
+      const tr = t();
+      const W = 1080, H = 1350;
+      const player = playerNameInput.value.trim() || tr.defaultPlayer;
+
+      const grad = cCtx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, card.bg1);
+      grad.addColorStop(1, card.bg2);
+      cCtx.fillStyle = grad;
+      cCtx.fillRect(0, 0, W, H);
+
+      const glow = cCtx.createRadialGradient(W * 0.5, H * 0.34, 30, W * 0.5, H * 0.34, 560);
+      glow.addColorStop(0, card.color + '44');
+      glow.addColorStop(1, 'transparent');
+      cCtx.fillStyle = glow;
+      cCtx.fillRect(0, 0, W, H);
+
+      drawEmblemArtwork(cCtx, card, W * 0.78, H * 0.42, 220);
+
+      cCtx.fillStyle = 'rgba(0,0,0,0.38)';
+      cCtx.strokeStyle = card.color;
+      cCtx.lineWidth = 6;
+      roundRect(cCtx, 64, 64, W - 128, H - 128, 48);
+      cCtx.fill();
+      cCtx.stroke();
+
+      cCtx.fillStyle = card.color + '33';
+      roundRect(cCtx, 120, 126, 330, 62, 31);
+      cCtx.fill();
+      cCtx.fillStyle = card.color;
+      cCtx.font = '800 28px Inter, sans-serif';
+      cCtx.fillText(rarityLabel, 152, 167);
+
+      cCtx.fillStyle = '#ffffff';
+      cCtx.font = '800 30px monospace';
+      cCtx.textAlign = 'right';
+      cCtx.fillText(tr.cardNoLabel(numStr), W - 120, 168);
+      cCtx.textAlign = 'left';
+
+      cCtx.fillStyle = 'rgba(255,255,255,0.78)';
+      cCtx.font = '600 32px Inter, sans-serif';
+      cCtx.fillText(tr.cardPlayerLine(player, code), 120, 276);
+
+      cCtx.fillStyle = '#ffffff';
+      cCtx.font = '900 76px Inter, sans-serif';
+      wrapText(cCtx, info.label, 120, 372, W - 240, 86);
+
+      cCtx.strokeStyle = card.color;
+      cCtx.lineWidth = 5;
+      cCtx.beginPath();
+      cCtx.moveTo(120, 465);
+      cCtx.lineTo(320, 465);
+      cCtx.stroke();
+
+      cCtx.fillStyle = 'rgba(255,255,255,0.92)';
+      cCtx.font = '400 38px Inter, sans-serif';
+      const afterDescY = wrapText(cCtx, info.desc, 120, 540, W - 240, 56);
+
+      if (synergy) {
+        cCtx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        roundRect(cCtx, 120, afterDescY + 46, W - 240, 118, 24);
+        cCtx.fill();
+        cCtx.fillStyle = '#6ee7b7';
+        cCtx.font = '800 28px Inter, sans-serif';
+        cCtx.fillText(tr.cardSynergyLine(synergy.friendName, synergy.score), 152, afterDescY + 98);
+        cCtx.fillStyle = '#ffffff';
+        cCtx.font = '500 24px Inter, sans-serif';
+        cCtx.fillText(tr.cardSynergyPair(synergy.friendCardLabel, info.label), 152, afterDescY + 138);
+      }
+
+      cCtx.fillStyle = 'rgba(255,255,255,0.08)';
+      roundRect(cCtx, 110, H - 265, W - 220, 140, 28);
+      cCtx.fill();
+
+      cCtx.fillStyle = card.color;
+      cCtx.font = '800 28px Inter, sans-serif';
+      cCtx.fillText(tr.cardCtaTitle, 150, H - 202);
+
+      cCtx.fillStyle = '#ffffff';
+      cCtx.font = '500 25px Inter, sans-serif';
+      cCtx.fillText(tr.cardCtaSub, 150, H - 156);
+    }
+
+    function buildSynergyData(chosenCard) {
+      if (!friendCard) return null;
+      const tr = t();
+      const pairKey = `${friendCard.id}-${chosenCard.id}`;
+      let hash = 0;
+      for (let i = 0; i < pairKey.length; i++) hash = (hash * 31 + pairKey.charCodeAt(i)) % 35;
+      const score = 64 + hash;
+      return {
+        score,
+        friendName: friendName || tr.defaultFriend,
+        friendCardLabel: tr.cards[friendCard.id].label
+      };
+    }
+
+    spinBtn.addEventListener('click', () => {
+      const quota = getQuotaState();
+      if (isRolling || quota.left <= 0) return;
+
+      isRolling = true;
+      spinBtn.disabled = true;
+      toastMsg.textContent = '';
+
+      quota.left -= 1;
+      saveQuotaState(quota);
+      updateQuotaUI();
+      updateCountdown();
+
+      const chosen = pickWeightedCard();
+      const randNum = Math.floor(chosen.minNum + Math.random() * (chosen.maxNum - chosen.minNum + 1));
+      const numStr = String(randNum).padStart(3, '0');
+
+      spinReelsToNumber(numStr);
+
+      setTimeout(() => {
+        isRolling = false;
+        currentCard = chosen;
+        currentNumberStr = numStr;
+        currentCode = `${chosen.id}-${numStr}`;
+
+        const tr = t();
+        const info = tr.cards[chosen.id];
+        const rarityLabel = tr.rarity[chosen.rarityKey];
+        const synergy = buildSynergyData(chosen);
+        const synBox = document.getElementById('synergyBox');
+
+        if (synergy) {
+          synBox.style.display = 'block';
+          synBox.innerHTML = tr.synergy(escapeHtml(synergy.friendName), synergy.score);
+        } else {
+          synBox.style.display = 'none';
+        }
+
+        document.getElementById('resultHeading').textContent = `${numStr} · ${rarityLabel}`;
+        renderResultCard(chosen, info, rarityLabel, numStr, currentCode, synergy);
+        recordCollection(chosen.id);
+        updateQuotaUI();
+        updateCountdown();
+
+        goToStep(2);
+      }, 3050);
+    });
+
+    againBtn.addEventListener('click', () => goToStep(1));
+    toggleAlbumBtn.addEventListener('click', () => goToStep(activeStep === 3 ? 1 : 3));
+    backFromAlbumBtn.addEventListener('click', () => goToStep(1));
+    langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+
+    function grantBonusIfEligible() {
+      const quota = getQuotaState();
+      if (quota.bonusUsed < MAX_BONUS_SPINS) {
+        quota.bonusUsed += 1;
+        quota.left += 1;
+        saveQuotaState(quota);
+        updateQuotaUI();
+        updateCountdown();
+        toastMsg.textContent = t().bonusToast;
+      }
+    }
+
+    shareBtn.addEventListener('click', () => {
+      if (!currentCard) return;
+      const tr = t();
+      const info = tr.cards[currentCard.id];
+      const rarityLabel = tr.rarity[currentCard.rarityKey];
+      const playerLabel = playerNameInput.value.trim() || tr.defaultPlayer;
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const nameParam = encodeURIComponent(playerNameInput.value.trim() || '');
+      const shareUrl = `${baseUrl}?card=${currentCard.id}${nameParam ? `&name=${nameParam}` : ''}`;
+      const shareText = tr.shareText(playerLabel, currentNumberStr, rarityLabel, info.label, shareUrl);
+
+      cardCanvas.toBlob(async (blob) => {
+        const file = new File([blob], `fate3d-${currentCode.toLowerCase()}.png`, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: tr.shareTitle,
+              text: shareText,
+              files: [file]
+            });
+            grantBonusIfEligible();
+            return;
+          } catch (e) {
+            return;
+          }
+        }
+
+        const link = document.createElement('a');
+        link.download = `fate3d-${currentCode.toLowerCase()}.png`;
+        link.href = cardCanvas.toDataURL('image/png');
+        link.click();
+
+        try {
+          await navigator.clipboard.writeText(shareText);
+        } catch (e) {}
+
+        grantBonusIfEligible();
+        toastMsg.textContent = tr.copiedToast;
+      }, 'image/png');
+    });
+
+    init3DReels();
+    applyLanguage(currentLang);
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
